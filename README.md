@@ -135,7 +135,7 @@ Write a small JSON recipe and open a pull request. Your addon's code stays in yo
 - [ ] A website for the addon list, with its own domain
 - [ ] A Discord community for support
 
-This can change. Missing something? [Open an issue](https://github.com/liorrkorenn/gsam/issues).
+This can change. Missing something? [Open an issue](https://github.com/getgsam/gsam/issues).
 
 ## Development
 

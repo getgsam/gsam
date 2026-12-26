@@ -21,7 +21,7 @@ import { GsamError, SeveralProblems } from "./utils/errors.ts";
 import { toPrintable } from "./utils/text.ts";
 
 const REGISTRY =
-  "https://raw.githubusercontent.com/liorrkorenn/gsam/registry/index.json";
+  "https://raw.githubusercontent.com/getgsam/gsam/registry/index.json";
 
 type Command = {
   run: (context: Context, word: string) => Promise<void>;

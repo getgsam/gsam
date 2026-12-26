@@ -4,8 +4,8 @@
   "description": "Installs, updates and undoes CS2 and FiveM server addons from the command line.",
   "keywords": ["cs2", "counter-strike", "fivem", "game-server", "addons", "plugins", "metamod", "package-manager"],
   "license": "SEE LICENSE IN LICENSE",
-  "homepage": "https://github.com/liorrkorenn/gsam#readme",
-  "bugs": "https://github.com/liorrkorenn/gsam/issues",
+  "homepage": "https://github.com/getgsam/gsam#readme",
+  "bugs": "https://github.com/getgsam/gsam/issues",
   "type": "module",
   "bin": {
     "gsam": "dist/cli.js"
@@ -21,7 +21,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/liorrkorenn/gsam.git"
+    "url": "git+https://github.com/getgsam/gsam.git"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
