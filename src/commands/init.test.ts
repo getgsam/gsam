@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readlinkSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { type TestContext, test } from "node:test";
 import { GAMEINFO, World } from "../testing/world.ts";
 import { init } from "./init.ts";
@@ -67,12 +67,15 @@ function emptyWorld(t: TestContext): World {
     if (/tar(\.exe)?$/.test(program)) {
       assert.equal(world.read(args[1]!), "archive");
       if (args[3] === "artifacts") world.write(FXSERVER, "");
-      else world.write(`steamcmd/${STEAMCMD}`, "");
+      else world.write(`${args[3]}/${STEAMCMD}`, "");
     }
     if (args.includes("+app_update")) {
-      world.write("game/csgo/gameinfo.gi", GAMEINFO);
-      world.write("game/bin/linuxsteamrt64/cs2", "");
-      world.write(CS2, "");
+      // SteamCMD doesn't install into the folder it's in. Then it uses its own.
+      const refused = dirname(dirname(program)) === args[1];
+      const folder = refused ? "steamcmd/steamapps/common/cs2/" : "";
+      world.write(`${folder}game/csgo/gameinfo.gi`, GAMEINFO);
+      world.write(`${folder}game/bin/linuxsteamrt64/cs2`, "");
+      world.write(folder + CS2, "");
     }
     return 0;
   };
@@ -90,11 +93,11 @@ test("init sets up a new CS2 server, and GSAM with it", async (t) => {
   assert.deepEqual(world.manifest(), { game: "cs2", os, addons: {} });
   assert.match(world.ran.at(-1)!, /cs2\S* -dedicated \+sv_lan 1/);
   assert.ok(!world.has(".gsam"));
-  assert.ok(!world.has("steamcmd/download"));
+  assert.ok(!world.has("tools/steamcmd/download"));
   if (os === "linux")
     assert.equal(
       readlinkSync(join(world.root, "game/bin/linuxsteamrt64/steamclient.so")),
-      "../../../steamcmd/linux64/steamclient.so",
+      "../../../tools/steamcmd/linux64/steamclient.so",
     );
 });
 

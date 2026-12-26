@@ -27,6 +27,11 @@ import { parseJson } from "../utils/text.ts";
  */
 const UNFINISHED = `${STATE_FOLDER}/setup`;
 const GO_ON = "Try again with: gsam init";
+/**
+ * SteamCMD refuses to install a game into the folder right above its own, and
+ * then downloads all of it into its own folder. So it's one level deeper.
+ */
+const STEAMCMD = "tools/steamcmd";
 
 type Setup = {
   /** What the admin has to know before saying yes. */
@@ -160,11 +165,11 @@ async function installCs2(context: Context): Promise<void> {
     os === "windows"
       ? ["steamcmd.exe", "steamcmd.zip"]
       : ["steamcmd.sh", "steamcmd_linux.tar.gz"];
-  const steamcmd = join(root, "steamcmd", tool);
+  const steamcmd = join(root, STEAMCMD, tool);
   if (!existsSync(steamcmd))
     await downloadInto(
       context,
-      "steamcmd",
+      STEAMCMD,
       "SteamCMD",
       `https://steamcdn-a.akamaihd.net/client/installer/${file}`,
     );
@@ -188,7 +193,7 @@ async function installCs2(context: Context): Promise<void> {
     const library = "game/bin/linuxsteamrt64/steamclient.so";
     rmSync(join(root, library), { force: true });
     symlinkSync(
-      "../../../steamcmd/linux64/steamclient.so",
+      `../../../${STEAMCMD}/linux64/steamclient.so`,
       join(root, library),
     );
   }
