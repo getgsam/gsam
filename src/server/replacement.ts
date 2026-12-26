@@ -12,7 +12,7 @@ import { listPaths } from "../utils/text.ts";
 import {
   isConfig,
   isData,
-  isGone,
+  isGoneWithAddon,
   isOwn,
   keepProtected,
   toKey,
@@ -49,8 +49,6 @@ export class Replacement {
   readonly #saved: SavedConfigs | undefined;
   /** The next recipe, with everything that the old one protects. */
   readonly #recipe: InstalledRecipe;
-  /** The admin deleted or moved the whole old version. */
-  readonly #isGone: boolean;
   /** Hash of each config copy GSAM made. */
   readonly #copies: Record<string, string>;
   /** Files in the way that GSAM didn't install. */
@@ -67,7 +65,6 @@ export class Replacement {
     this.#old = old;
     this.#saved = configs && decode(configs);
     this.#recipe = old ? keepProtected(next.recipe, old.recipe) : next.recipe;
-    this.#isGone = old !== undefined && isGone(draft.context, old);
     this.#copies = { ...old?.copies };
   }
 
@@ -224,9 +221,9 @@ export class Replacement {
       return isOwn(this.#next.recipe, path) && !this.#saved.has(path);
     return (
       this.#old !== undefined &&
-      !this.#isGone &&
       isOwn(this.#old.recipe, path) &&
-      Object.hasOwn(this.#old.files, path)
+      Object.hasOwn(this.#old.files, path) &&
+      !isGoneWithAddon(this.#draft.context, this.#old, path)
     );
   }
 

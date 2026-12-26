@@ -5,6 +5,7 @@ import { Cancelled } from "../utils/errors.ts";
 import { add } from "./add.ts";
 import { doctor } from "./doctor.ts";
 import { remove } from "./remove.ts";
+import { update } from "./update.ts";
 
 const SHARP = "game/csgo/addons/sharp/api.dll";
 
@@ -66,6 +67,30 @@ test("doctor puts back missing files and dependencies, and leaves configs alone"
     /match needs sharp >=1\.0, which isn't installed[\s\S]*Installed sharp 1\.0/,
   );
   assert.ok(world.has(SHARP));
+});
+
+test("doctor and update put configs back when their addon's folder is gone", async (t) => {
+  const world = new World(t, "cs2");
+  const files = { "x/api.dll": "", "x/configs/core.json": "", "x.vdf": "" };
+  const core = "game/csgo/addons/x/configs/core.json";
+  world.recipe("x", "cs2", {
+    install: [{ from: "./", to: "addons/" }],
+    config: ["addons/x/configs/*"],
+  });
+  world.release("x", "1.0", files);
+  await world.run(add, "x", "enter");
+  world.delete("game/csgo/addons/x"); // Leaves x.vdf.
+  await world.run(doctor, "", "enter");
+  assert.ok(world.has(core));
+
+  world.delete("game/csgo/addons/x");
+  world.release("x", "2.0", { ...files, "x/api.dll": "2.0" });
+  await world.run(update, "", "enter");
+  assert.ok(world.has(core));
+
+  world.delete(core);
+  assert.match(await world.run(doctor), /No problems found/);
+  assert.ok(!world.has(core));
 });
 
 test("doctor fixes the order of ensure lines, and never starts a resource twice", async (t) => {

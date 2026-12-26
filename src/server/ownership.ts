@@ -1,7 +1,7 @@
 // Which files on the server belong to which addon, and which of them are the
 // admin's to change.
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import type { Context } from "../context.ts";
 import type { Configs, Installed, InstalledAddons } from "../data/project.ts";
 import type { InstalledRecipe, Os } from "../data/recipe.ts";
@@ -171,22 +171,29 @@ export function readConfigs(
 }
 
 /**
- * True if nothing is left of an installed addon, except maybe some configs and
- * data. Then the admin didn't delete the others on purpose.
+ * For a config or data file that isn't there: true if the addon's program files
+ * around it are gone too. Then the admin didn't delete it on purpose.
  */
-export function isGone({ root }: Context, addon: Installed): boolean {
-  const normal = programFiles(addon);
-  return (
-    normal.length > 0 && !normal.some((path) => existsSync(join(root, path)))
-  );
+export function isGoneWithAddon(
+  { root }: Context,
+  addon: Installed,
+  path: string,
+): boolean {
+  const program = programFiles(addon);
+  // Looks in the closest folder that had program files.
+  for (let folder = dirname(path); folder !== "."; folder = dirname(folder)) {
+    const around = program.filter((file) => file.startsWith(`${folder}/`));
+    if (around.length > 0)
+      return !around.some((file) => existsSync(join(root, file)));
+  }
+  return false;
 }
 
 /** Files to put back. Leaves out configs and data that the admin deleted. */
 export function findMissing(context: Context, addon: Installed): string[] {
-  const all = isGone(context, addon);
   return Object.keys(addon.files).filter(
     (path) =>
-      (all || !isOwn(addon.recipe, path)) &&
-      !existsSync(join(context.root, path)),
+      !existsSync(join(context.root, path)) &&
+      (!isOwn(addon.recipe, path) || isGoneWithAddon(context, addon, path)),
   );
 }
