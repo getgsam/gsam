@@ -69,7 +69,7 @@ node /path/to/gsam/dist/cli.js add ox_lib
 
 ## Release a version
 
-Only for maintainers. Contributors don't need npm access. `main` only changes through pull requests, so the new version needs one too. Replace `X.Y.Z` with that version:
+Only for maintainers. `main` only changes through pull requests, so the new version needs one too. Replace `X.Y.Z` with that version:
 
 ```sh
 git switch -c release-X.Y.Z
