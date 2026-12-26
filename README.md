@@ -31,6 +31,9 @@ Continue? (Y/n)
 > [!WARNING]
 > GSAM is new. It was tested with real CS2 and FiveM servers, on Windows and on Linux in WSL. Make a backup first.
 
+> [!NOTE]
+> For CS2, GSAM only supports Metamod and CounterStrikeSharp plugins for now. SwiftlyS2 and ModSharp are on the [roadmap](#roadmap).
+
 ## Why GSAM
 
 - **One command.** GSAM finds the addon, everything it needs, and versions that work together.
@@ -130,6 +133,7 @@ Write a small JSON recipe and open a pull request. Your addon's code stays in yo
 **Next**
 
 - [ ] Use one `gsam.json` for FiveM servers on Windows and Linux
+- [ ] Support more CS2 frameworks: SwiftlyS2 first, then ModSharp
 
 **Later**
 
