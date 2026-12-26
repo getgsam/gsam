@@ -1,7 +1,7 @@
 import type { Context } from "../context.ts";
 import type { InstalledAddons, Previous } from "../data/project.ts";
 import { findUnused, neededBy } from "../resolve/dependencies.ts";
-import { Change } from "../server/change.ts";
+import { Change, requireNotInUse } from "../server/change.ts";
 import { loadPrevious, loadProject } from "../server/load.ts";
 import { findDeletable } from "../server/ownership.ts";
 import {
@@ -26,6 +26,7 @@ export async function remove(context: Context, id: string): Promise<void> {
     throw new GsamError(
       `GSAM didn't install "${id}" on this server. See what it did install with: gsam list`,
     );
+  requireNotInUse(context, project, [id]);
   const { recipe, version } = installed[id]!;
   context.log(`Will remove ${id} ${version}`);
   warnAboutUsers(context, installed, id);

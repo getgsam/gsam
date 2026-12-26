@@ -69,6 +69,10 @@ export const isData = (recipe: InstalledRecipe, path: string): boolean =>
 export const isOwn = (recipe: InstalledRecipe, path: string): boolean =>
   isConfig(recipe, path) || isData(recipe, path);
 
+/** The files that updates replace, so all except configs and data. */
+export const programFiles = ({ recipe, files }: Installed): string[] =>
+  Object.keys(files).filter((path) => !isOwn(recipe, path));
+
 /**
  * Files that were once configs or data stay protected, even if a later recipe
  * doesn't list them.
@@ -170,11 +174,8 @@ export function readConfigs(
  * True if nothing is left of an installed addon, except maybe some configs and
  * data. Then the admin didn't delete the others on purpose.
  */
-export function isGone(
-  { root }: Context,
-  { recipe, files }: Installed,
-): boolean {
-  const normal = Object.keys(files).filter((path) => !isOwn(recipe, path));
+export function isGone({ root }: Context, addon: Installed): boolean {
+  const normal = programFiles(addon);
   return (
     normal.length > 0 && !normal.some((path) => existsSync(join(root, path)))
   );

@@ -11,6 +11,7 @@ import {
   checkGameConfig,
   checkPicks,
   installPicks,
+  requireNotInUse,
 } from "../server/change.ts";
 import { loadProjectForOs } from "../server/load.ts";
 import { findMissing } from "../server/ownership.ts";
@@ -46,6 +47,7 @@ export async function doctor(context: Context): Promise<void> {
   showProblems(context, project, problems);
   const { broken, unmet, configIsRight } = problems;
   if (broken.length + unmet.length === 0 && configIsRight) return;
+  requireNotInUse(context, project, [], configIsRight);
   if (await context.confirm("Fix it?", true))
     await fix(context, project, problems);
 }

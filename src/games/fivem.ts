@@ -105,6 +105,7 @@ export const fivem: GameModule = {
   markers: ["server.cfg", "resources"],
   addonRoot: ADDON_ROOT,
   configFile: "server.cfg",
+  locksFiles: false,
   configProblem:
     "server.cfg is missing some ensure lines, or has them in the wrong order",
 
