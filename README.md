@@ -43,7 +43,7 @@ Continue? (Y/n)
 You need [Node](https://nodejs.org) 24 or newer. Install GSAM with:
 
 ```sh
-npm install -g gsam
+npm install -g @getgsam/cli
 ```
 
 Then run it in your server's main folder:

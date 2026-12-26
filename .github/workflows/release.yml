@@ -49,8 +49,8 @@ jobs:
       - name: Publish, unless this version is already on npm
         run: |
           version="${GITHUB_REF_NAME#v}"
-          if [ "$(npm view "gsam@$version" version)" = "$version" ]; then
-            echo "gsam $version is already on npm."
+          if [ "$(npm view "@getgsam/cli@$version" version)" = "$version" ]; then
+            echo "@getgsam/cli $version is already on npm."
           else
             npm publish ./*.tgz
           fi
