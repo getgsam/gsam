@@ -19,7 +19,7 @@ export const PREVIOUS = `${STATE_FOLDER}/previous.json`;
 export const FORMAT = 1;
 const Format = z.literal(
   FORMAT,
-  "This file is from another version of GSAM. Try: npm update -g gsam",
+  "This file is from another version of GSAM. Try: npm update -g @getgsam/cli",
 );
 
 /** The exact download of one addon. */
