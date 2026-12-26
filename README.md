@@ -1,10 +1,8 @@
 <div align="center">
 
-<!-- <img src="assets/logo.svg" alt="GSAM logo" width="160" height="160"> -->
+<img src="assets/banner.png" alt="GSAM" width="640">
 
-# GSAM
-
-**Game Server Addons Manager**
+# Game Server Addons Manager
 
 Install, update and undo CS2 and FiveM server addons from the command line.
 
