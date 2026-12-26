@@ -9,6 +9,7 @@
 Install, update and undo CS2 and FiveM server addons from the command line.
 
 [![npm: @getgsam/cli](https://img.shields.io/npm/v/%40getgsam%2Fcli?logo=npm&label=npm)](https://www.npmjs.com/package/@getgsam/cli)
+[![Discord: join the community](https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/6UURzT6E5Y)
 [![License: MIT with Commons Clause](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-blue)](LICENSE)
 ![Node 24 or newer](https://img.shields.io/badge/node-%3E%3D24-339933?logo=nodedotjs&logoColor=white)
 ![Works on Linux and Windows](https://img.shields.io/badge/works%20on-Linux%20%7C%20Windows-555)
@@ -124,6 +125,7 @@ Write a small JSON recipe and open a pull request. Your addon's code stays in yo
 
 - [x] Install, update, undo and repair addons on CS2 and FiveM servers
 - [x] Set up a new server with `gsam init`
+- [x] A [Discord community](https://discord.gg/6UURzT6E5Y) for support
 
 **Next**
 
@@ -133,9 +135,8 @@ Write a small JSON recipe and open a pull request. Your addon's code stays in yo
 
 - [ ] Documentation for server admins and addon authors
 - [ ] A website for the addon list, with its own domain
-- [ ] A Discord community for support
 
-This can change. Missing something? [Open an issue](https://github.com/getgsam/gsam/issues).
+This can change. Missing something? [Open an issue](https://github.com/getgsam/gsam/issues) or tell us on [Discord](https://discord.gg/6UURzT6E5Y).
 
 ## Development
 
