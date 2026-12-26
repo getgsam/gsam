@@ -1,5 +1,8 @@
 // What all commands have in common.
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { join } from "node:path";
 import { test } from "node:test";
 import {
   type Answer,
@@ -124,6 +127,59 @@ test("commands delete an addon's cache when they change its files", async (t) =>
     await world.run(command, name, "enter");
     assert.ok(!world.has(note), command.name);
   }
+});
+
+/** Keeps files open like a running CS2 server. Others can only read them. */
+async function whileInUse(
+  files: string[],
+  run: () => Promise<void>,
+): Promise<void> {
+  const open = files.map((file) => `[IO.File]::Open('${file}', 3, 1, 1)`);
+  const script = `$open = ${open.join(", ")}; 'open'; Start-Sleep 60`;
+  const holder = spawn("powershell", ["-NoProfile", "-Command", script]);
+  try {
+    await once(holder.stdout, "data");
+    await run();
+  } finally {
+    holder.kill();
+    await once(holder, "exit");
+  }
+}
+
+test("commands stop before downloading if a running CS2 server uses a file they change", {
+  skip: process.platform !== "win32",
+}, async (t) => {
+  const world = cs2World(t);
+  const config = join(world.root, "game/csgo/gameinfo.gi");
+  const original = world.read("game/csgo/gameinfo.gi");
+  const dll = join(world.root, "game/csgo/addons/sharp/api.dll");
+  await world.run(add, "match", "enter");
+  world.release("match", "2.0", MATCH_2);
+  world.release("sharp", "1.1", { "addons/sharp/api.dll": "sharp 1.1" });
+  await whileInUse([dll], async () => {
+    await world.run(update, "match", "enter"); // Doesn't touch sharp.
+    await world.fails(update, "", /api\.dll is in use\. Stop the server/);
+    await world.fails(remove, "sharp", /api\.dll is in use/);
+  });
+
+  // A FiveM server doesn't lock its files, so GSAM doesn't look.
+  const cars = new World(t, "fivem");
+  cars.recipe("cars", "fivem");
+  cars.release("cars", "1.0", { "fxmanifest.lua": "" });
+  world.write("game/csgo/gameinfo.gi", original); // As after a CS2 update.
+  world.recipe("x", "cs2");
+  world.release("x", "1.0", { "x.dll": "" });
+  await whileInUse([config, join(cars.root, "server.cfg")], async () => {
+    for (const [command, name] of [
+      [add, "x"],
+      [update, ""],
+      [doctor, ""],
+    ] as const) {
+      await world.fails(command, name, /gameinfo\.gi is in use/);
+      assert.deepEqual(world.progress, []);
+    }
+    await cars.fails(add, "cars", /Couldn't change .*server\.cfg/, "enter");
+  });
 });
 
 test("commands explain names they don't know", async (t) => {

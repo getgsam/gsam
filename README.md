@@ -27,7 +27,7 @@ Continue? (Y/n)
 ```
 
 > [!WARNING]
-> GSAM is new. It works on real CS2 and FiveM servers on Windows, but nobody has tried it on a real Linux server yet. Make a backup first.
+> GSAM is new. It was tested with real CS2 and FiveM servers, on Windows and on Linux in WSL. Make a backup first.
 
 ## Why GSAM
 

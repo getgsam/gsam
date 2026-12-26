@@ -25,9 +25,9 @@ import {
 import type { PickedAddon } from "../resolve/resolver.ts";
 import { Transaction } from "../transaction/transaction.ts";
 import { GsamError, UnavailableError } from "../utils/errors.ts";
-import { isFile, walk } from "../utils/files.ts";
+import { isFile, isInUse, walk } from "../utils/files.ts";
 import { requireNotByHand } from "./by-hand.ts";
-import { findMissing, isOwn, toKey } from "./ownership.ts";
+import { findMissing, programFiles, toKey } from "./ownership.ts";
 import { type Draft, Replacement } from "./replacement.ts";
 
 /**
@@ -55,7 +55,32 @@ export function checkPicks(
 ): void {
   for (const { recipe } of picks) requireNotByHand(project, recipe);
   const planned = withPicks(project.installed, picks);
-  checkGameConfig(context, project.manifest, planned);
+  const { isRight } = checkGameConfig(context, project.manifest, planned);
+  const ids = picks.map(({ recipe }) => recipe.id);
+  requireNotInUse(context, project, ids, isRight || ids.length === 0);
+}
+
+/**
+ * Stops if a running server has a file open that has to change, instead of
+ * only after a download. `ids` are the addons to replace or remove.
+ */
+export function requireNotInUse(
+  { root }: Context,
+  { manifest, installed }: Project,
+  ids: string[],
+  configIsRight = true,
+): void {
+  const { configFile, locksFiles } = games[manifest.game];
+  if (!locksFiles) return;
+  const addons = ids.flatMap((id) => installed[id] ?? []);
+  const files = addons.flatMap(programFiles);
+  if (!configIsRight) files.unshift(configFile);
+  const used = files.find((path) => isInUse(join(root, path)));
+  if (used)
+    throw new GsamError(
+      `${used} is in use. Stop the server and try again.`,
+      "Nothing was changed.",
+    );
 }
 
 /** One all-or-nothing change to the server, gsam.json and .gsam/. */
@@ -123,12 +148,9 @@ export class Change {
 
   /** `ownFiles` are the configs and data to delete with it. */
   remove(id: string, ownFiles: string[]): void {
-    const { recipe, files } = this.installed[id]!;
-    this.#draft.dropped.push(
-      ...Object.keys(files).filter((path) => !isOwn(recipe, path)),
-      ...ownFiles,
-    );
-    this.#dropCache(recipe);
+    const addon = this.installed[id]!;
+    this.#draft.dropped.push(...programFiles(addon), ...ownFiles);
+    this.#dropCache(addon.recipe);
     delete this.installed[id];
     delete this.manifest.addons[id];
     this.#removed.push(id);

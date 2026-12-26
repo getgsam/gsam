@@ -28,6 +28,8 @@ export type GameModule = {
   addonRoot: string;
   /** The server file that must mention some addons before they load. */
   configFile: string;
+  /** On Windows, a running server keeps others from changing its files. */
+  locksFiles: boolean;
   /** What's wrong when updateConfig would change something. */
   configProblem: string;
   /** Folders of the addons on the server, no matter who installed them. */

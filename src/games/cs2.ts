@@ -34,6 +34,7 @@ export const cs2: GameModule = {
   markers: [CONFIG_FILE],
   addonRoot: ADDON_ROOT,
   configFile: CONFIG_FILE,
+  locksFiles: true,
   configProblem:
     "gameinfo.gi is missing the Metamod line, or has it in the wrong place, so no addons will load",
 

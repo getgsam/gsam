@@ -1,5 +1,12 @@
 import { hash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import {
+  closeSync,
+  existsSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+} from "node:fs";
 import { join } from "node:path";
 
 export const sha256 = (data: Uint8Array | string): string =>
@@ -16,6 +23,16 @@ export const readIfFile = (path: string): Buffer | undefined =>
   isFile(path) ? readFileSync(path) : undefined;
 export const hasContent = (path: string, content: Uint8Array): boolean =>
   readIfFile(path)?.equals(content) ?? false;
+
+/** True if another program has the file open, and Windows protects it. */
+export function isInUse(path: string): boolean {
+  try {
+    closeSync(openSync(path, "r+"));
+    return false;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "EBUSY";
+  }
+}
 
 /**
  * Files under the server's `folder`, which ends with "/". Returns paths from
