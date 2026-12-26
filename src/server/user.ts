@@ -1,4 +1,5 @@
 import { statSync } from "node:fs";
+import { userInfo } from "node:os";
 import { GsamError } from "../utils/errors.ts";
 
 /**
@@ -21,6 +22,12 @@ export function leaveRoot(folder: string): boolean {
       "GSAM can't switch from root to the owner of this folder. Run it as that user.",
       "Nothing was changed.",
     );
+  }
+  try {
+    // SteamCMD writes to the home folder, and may not use the one of root.
+    process.env.HOME = userInfo().homedir;
+  } catch {
+    // This user has no home folder.
   }
   return true;
 }

@@ -57,6 +57,13 @@ export class World {
   readonly requests: string[] = [];
   readonly progress: Progress[] = [];
   os: Os = "linux";
+  /** Free space on the disk, in GB. */
+  free = 1000;
+  runs32Bit = true;
+  /** Stands in for other programs. Returns the exit code. */
+  program: (program: string, args: string[]) => number | null = () => 0;
+  /** The other programs that ran, with their arguments. */
+  readonly ran: string[] = [];
   /**
    * The change with this label, such as "Installing", fails after writing its
    * files.
@@ -66,9 +73,9 @@ export class World {
   readonly #releases = new Map<string, object[]>();
   readonly #downloads = new Map<string, Uint8Array>();
 
-  constructor(t: TestContext, game?: Game) {
+  constructor(t: TestContext, game?: Game, folder = "server") {
     this.#outside = mkdtempSync(join(tmpdir(), "gsam-test-"));
-    this.root = join(this.#outside, "server");
+    this.root = join(this.#outside, folder);
     mkdirSync(this.root);
     t.after(() => rmSync(this.#outside, { recursive: true, force: true }));
     if (game === "cs2") this.write("game/csgo/gameinfo.gi", GAMEINFO);
@@ -139,6 +146,11 @@ export class World {
     ]);
   }
 
+  /** Puts a file on the internet. */
+  publish(url: string, text: string): void {
+    this.#downloads.set(url, strToU8(text));
+  }
+
   /** The author deletes a release. */
   deleteRelease(id: string, version: string): void {
     for (const url of this.#downloads.keys())
@@ -190,6 +202,7 @@ export class World {
     this.questions.length = 0;
     this.requests.length = 0;
     this.progress.length = 0;
+    this.ran.length = 0;
     await command(
       {
         root: this.root,
@@ -210,6 +223,12 @@ export class World {
           const answer = answers.shift();
           assert.ok(answer, `unexpected question: ${question}`);
           return answer === "enter" ? enter : answer === "yes";
+        },
+        freeSpace: () => this.free * 1e9,
+        runs32Bit: this.runs32Bit,
+        run: async (program, args) => {
+          this.ran.push([program, ...args].join(" "));
+          return this.program(program, args);
         },
       },
       name,

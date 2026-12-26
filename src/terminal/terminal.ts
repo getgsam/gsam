@@ -1,3 +1,5 @@
+import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { createInterface, type Interface } from "node:readline";
 import { setTimeout } from "node:timers/promises";
 import type { Progress } from "../context.ts";
@@ -106,6 +108,35 @@ export class Terminal {
     await setTimeout(EARLY_KEYS);
     for (; this.#unread > 0; this.#unread--) await answers.next();
   }
+
+  /**
+   * Hands the terminal to another program until it ends. Returns its exit code,
+   * or null if Ctrl+C stopped it.
+   */
+  run = async (
+    folder: string,
+    program: string,
+    args: string[],
+  ): Promise<number | null> => {
+    this.close();
+    this.#reader = undefined;
+    this.#answers = undefined;
+    this.#unread = 0;
+
+    // Ctrl+C reaches both programs, and GSAM still has to clean up.
+    let stopped = false;
+    const stop = () => {
+      stopped = true;
+    };
+    process.on("SIGINT", stop);
+    try {
+      const child = spawn(program, args, { cwd: folder, stdio: "inherit" });
+      const [code] = (await once(child, "exit")) as [number | null];
+      return stopped ? null : code;
+    } finally {
+      process.off("SIGINT", stop);
+    }
+  };
 
   /** Leaves the bar as it is and continues on a new line. */
   endLine(): void {

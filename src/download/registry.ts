@@ -46,7 +46,7 @@ export class Registry {
 
   #explainMissing = (game: Game, id: string): string =>
     this.#unreadable.has(`${game}/${id}`)
-      ? `${id} needs a newer version of GSAM. Run: npm update -g gsam`
+      ? `${id} needs a newer version of GSAM. Run: npm update -g @getgsam/cli`
       : `${id} is no longer in the addon list, so GSAM can't install or update it.`;
 
   /**

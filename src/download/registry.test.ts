@@ -17,6 +17,9 @@ const context = (
   log() {},
   progress() {},
   confirm: async () => false,
+  freeSpace: () => 0,
+  runs32Bit: true,
+  run: async () => 0,
 });
 const recipe = {
   id: "a",

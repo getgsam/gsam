@@ -97,3 +97,19 @@ for (const isTTY of [true, false]) {
     else assert.equal(await second, true);
   });
 }
+
+test("another program gets the terminal, also after a question", async () => {
+  const input = new PassThrough();
+  const { terminal } = capture(false, input);
+  input.write("y\n");
+  assert.equal(await terminal.confirm("Run it?", false), true);
+  const exit = (code: number) =>
+    terminal.run(import.meta.dirname, process.execPath, [
+      "-e",
+      `process.exit(process.cwd().endsWith("terminal") ? ${code} : 1)`,
+    ]);
+  assert.equal(await exit(0), 0);
+  assert.equal(await exit(3), 3);
+  await assert.rejects(terminal.run(".", "no-such-program", []), /ENOENT/);
+  assert.equal(process.listenerCount("SIGINT"), 0);
+});

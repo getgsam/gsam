@@ -26,4 +26,13 @@ export type Context = {
    * Enter.
    */
   confirm: (question: string, enter: boolean) => Promise<boolean>;
+  /** Free bytes on the disk of the server folder. */
+  freeSpace: () => number;
+  /** On Linux, whether programs for 32-bit systems work too. */
+  runs32Bit: boolean;
+  /**
+   * Runs another program in the server folder, and hands it the terminal.
+   * Returns its exit code, or null if the admin stopped it.
+   */
+  run: (program: string, args: string[]) => Promise<number | null>;
 };

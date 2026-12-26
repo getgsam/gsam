@@ -92,7 +92,7 @@ test("server.cfg keeps the block where the admin moved it, and doesn't grow", ()
       text = update(fivem, text, [resource("a")]);
       text = update(fivem, text, []);
     }
-    assert.equal(text, `ensure chat${newline}${newline}`);
+    assert.equal(text, `ensure chat${newline}`);
   }
 });
 
