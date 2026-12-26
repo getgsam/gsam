@@ -69,13 +69,13 @@ node /path/to/gsam/dist/cli.js add ox_lib
 
 ## Release a version
 
-Only for maintainers. Contributors don't need npm access. `main` only changes through pull requests, so the new version needs one too:
+Only for maintainers. Contributors don't need npm access. `main` only changes through pull requests, so the new version needs one too. Replace `X.Y.Z` with that version:
 
 ```sh
-git switch -c release-0.3.0
+git switch -c release-X.Y.Z
 npm version minor --no-git-tag-version    # or patch, or major
-git commit -am "Release 0.3.0"
-git push -u origin release-0.3.0
+git commit -am "Release X.Y.Z"
+git push -u origin release-X.Y.Z
 ```
 
 Merge it, then tag that version:
@@ -83,8 +83,8 @@ Merge it, then tag that version:
 ```sh
 git switch main
 git pull
-git tag v0.3.0
-git push origin v0.3.0
+git tag vX.Y.Z
+git push origin vX.Y.Z
 ```
 
 [release.yml](.github/workflows/release.yml) then runs all checks on Linux and Windows, publishes the version to npm, and creates the release on GitHub. It stops if a check fails, or if the tag and `package.json` have different versions.
