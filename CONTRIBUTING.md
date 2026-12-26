@@ -104,7 +104,7 @@ Connect npm to the repo shortly before the second release, because npm drops the
 
 | Field | Value |
 |---|---|
-| Organization or user | `liorrkorenn` |
+| Organization or user | `getgsam` |
 | Repository | `gsam` |
 | Workflow filename | `release.yml` |
 | Allowed actions | `npm publish` |
