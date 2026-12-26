@@ -14,7 +14,7 @@ Install, update and undo CS2 and FiveM server addons from the command line.
 ![Works on Linux and Windows](https://img.shields.io/badge/works%20on-Linux%20%7C%20Windows-555)
 ![Games: CS2 and FiveM](https://img.shields.io/badge/games-CS2%20%7C%20FiveM-orange)
 
-[Quick start](#quick-start) · [Commands](#commands) · [Safety](#safety) · [Register an addon](#register-an-addon) · [Development](#development)
+[Quick start](#quick-start) · [Commands](#commands) · [Safety](#safety) · [Register an addon](#register-an-addon) · [Roadmap](#roadmap) · [Development](#development)
 
 </div>
 
@@ -117,6 +117,25 @@ It keeps two things of its own in the main folder:
 ## Register an addon
 
 Write a small JSON recipe and open a pull request. Your addon's code stays in your own GitHub repo. The [recipes in this repo](recipes) are good examples, and [src/data/recipe.ts](src/data/recipe.ts) describes every field.
+
+## Roadmap
+
+**Done**
+
+- [x] Install, update, undo and repair addons on CS2 and FiveM servers
+- [x] Set up a new server with `gsam init`
+
+**Next**
+
+- [ ] Use one `gsam.json` for FiveM servers on Windows and Linux
+
+**Later**
+
+- [ ] Documentation for server admins and addon authors
+- [ ] A website for the addon list, with its own domain
+- [ ] A Discord community for support
+
+This can change. Missing something? [Open an issue](https://github.com/liorrkorenn/gsam/issues).
 
 ## Development
 
