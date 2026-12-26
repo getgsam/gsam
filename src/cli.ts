@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, statfsSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { add } from "./commands/add.ts";
 import { doctor } from "./commands/doctor.ts";
@@ -36,7 +36,7 @@ type Command = {
 };
 
 const COMMANDS: Record<string, Command> = {
-  init: { run: init, help: "Set up GSAM for this server" },
+  init: { run: init, help: "Set up GSAM here, or a new server" },
   search: { run: search, word: "[word]", help: "Find addons" },
   add: {
     run: add,
@@ -121,8 +121,9 @@ function createContext(): Context {
     throw new GsamError("GSAM only works on Windows and Linux servers.");
   }
 
+  const root = process.cwd();
   return {
-    root: process.cwd(),
+    root,
     os: process.platform === "win32" ? "windows" : "linux",
     fetch,
     registry: process.env.GSAM_REGISTRY || REGISTRY,
@@ -130,6 +131,12 @@ function createContext(): Context {
     log: terminal.log,
     progress: terminal.progress,
     confirm: terminal.confirm,
+    freeSpace: () => {
+      const { bavail, bsize } = statfsSync(root);
+      return bavail * bsize;
+    },
+    runs32Bit: existsSync("/lib/ld-linux.so.2"),
+    run: (program, args) => terminal.run(root, program, args),
   };
 }
 

@@ -8,6 +8,7 @@
 
 Install, update and undo CS2 and FiveM server addons from the command line.
 
+[![npm: @getgsam/cli](https://img.shields.io/npm/v/%40getgsam%2Fcli?logo=npm&label=npm)](https://www.npmjs.com/package/@getgsam/cli)
 [![License: MIT with Commons Clause](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-blue)](LICENSE)
 ![Node 24 or newer](https://img.shields.io/badge/node-%3E%3D24-339933?logo=nodedotjs&logoColor=white)
 ![Works on Linux and Windows](https://img.shields.io/badge/works%20on-Linux%20%7C%20Windows-555)
@@ -56,11 +57,20 @@ gsam add matchzy    # installs one, with everything it needs
 
 The main folder is the one that has `game/csgo/` for CS2, or `server.cfg` and `resources/` for FiveM. Restart the server after a change.
 
+### No server yet?
+
+Run `gsam init` in an empty folder, and it offers to set one up:
+
+- **CS2:** downloads the server from Valve (72 GB on disk), sets up GSAM and starts the server on your own network, without addons.
+- **FiveM:** downloads the recommended server from Cfx.re and starts it. You finish the setup in txAdmin, in your browser. Then run `gsam init` in the new server's folder, the one with `server.cfg`.
+
+If a download is cut off, run `gsam init` again to go on.
+
 ## Commands
 
 | Command              | What it does                             |
 | -------------------- | ---------------------------------------- |
-| `gsam init`          | Set up GSAM for this server              |
+| `gsam init`          | Set up GSAM here, or a new server        |
 | `gsam search [word]` | Find addons                              |
 | `gsam add <name>`    | Install an addon and everything it needs |
 | `gsam remove <name>` | Remove an addon                          |

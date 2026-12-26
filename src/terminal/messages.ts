@@ -13,6 +13,9 @@ export const RESTART = "  Restart your server to load the changes.";
 export const NO_ADDONS =
   "No addons are installed yet. Install one with: gsam add <name>";
 
+export const FIND_ADDONS =
+  "Find addons with: gsam search\nInstall one with: gsam add <name>";
+
 /** How a line starts that isn't just information. */
 export const MARK = { success: "✔", warning: "!", problem: "✖" } as const;
 
