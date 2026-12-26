@@ -5,7 +5,7 @@ Thanks for helping. Most contributions are one of two things: a recipe for an ad
 ## Add or fix a recipe
 
 1. Write `recipes/<game>/<id>.json`. The [existing recipes](recipes) are good examples, and [src/data/recipe.ts](src/data/recipe.ts) describes every field.
-2. Run `npm test`. It checks every recipe.
+2. With Node 24 or newer, run `npm install` and then `npm test`. It checks every recipe.
 3. Try it on a test server, as described below.
 4. Open a pull request.
 
@@ -69,13 +69,13 @@ node /path/to/gsam/dist/cli.js add ox_lib
 
 ## Release a version
 
-For maintainers. `main` only changes through pull requests, so the new version needs one too:
+Only for maintainers. Contributors don't need npm access. `main` only changes through pull requests, so the new version needs one too:
 
 ```sh
-git switch -c release-0.2.0
+git switch -c release-0.3.0
 npm version minor --no-git-tag-version    # or patch, or major
-git commit -am "Release 0.2.0"
-git push -u origin release-0.2.0
+git commit -am "Release 0.3.0"
+git push -u origin release-0.3.0
 ```
 
 Merge it, then tag that version:
@@ -83,33 +83,13 @@ Merge it, then tag that version:
 ```sh
 git switch main
 git pull
-git tag v0.2.0
-git push origin v0.2.0
+git tag v0.3.0
+git push origin v0.3.0
 ```
 
 [release.yml](.github/workflows/release.yml) then runs all checks on Linux and Windows, publishes the version to npm, and creates the release on GitHub. It stops if a check fails, or if the tag and `package.json` have different versions.
 
-### The first release
-
-npm can only connect to this repo once the package exists. So publish the first version by hand, from an up-to-date `main`:
-
-```sh
-npm login
-npm publish
-```
-
-Then push its tag, `v0.1.0`. The workflow sees that this version is already on npm, and only creates the release on GitHub.
-
-Connect npm to the repo shortly before the second release, because npm drops the connection if nothing is published within two days. In the settings of the package on npmjs.com, add a trusted publisher for GitHub Actions:
-
-| Field | Value |
-|---|---|
-| Organization or user | `getgsam` |
-| Repository | `gsam` |
-| Workflow filename | `release.yml` |
-| Allowed actions | `npm publish` |
-
-After that, no npm password or token is needed, and none is stored on GitHub.
+npm trusts that workflow in this repo, so no npm password or token is needed. If the repo or the workflow file gets a new name or owner, change the trusted publisher in the package's settings on npm too.
 
 ## License
 
