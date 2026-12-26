@@ -93,12 +93,6 @@ function formatBlock(resources: string[], newline: string): string {
   return [START, ...lines, END, ""].join(newline);
 }
 
-/** Leaves one empty line above the block. */
-function append(text: string, block: string, newline: string): string {
-  if (text === "" || /\n\r?\n$/.test(text)) return text + block;
-  return text + (text.endsWith("\n") ? "" : newline) + newline + block;
-}
-
 export const fivem: GameModule = {
   id: "fivem",
   name: "FiveM",
@@ -147,8 +141,9 @@ export const fivem: GameModule = {
     const newline = text.includes("\r\n") ? "\r\n" : "\n";
     const block = formatBlock(resources, newline);
     if (BLOCK.test(text)) return text.replace(BLOCK, () => block);
+    if (!block) return text;
     // The end of the file is after every setting that resources read when they
     // start.
-    return block ? append(text, block, newline) : text;
+    return `${text}${/[^\n]$/.test(text) ? newline : ""}${block}`;
   },
 };
